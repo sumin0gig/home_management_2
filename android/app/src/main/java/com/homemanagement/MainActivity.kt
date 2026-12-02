@@ -1,4 +1,4 @@
-package com.homemanagement2
+package com.homemanagement
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate

@@ -73,3 +73,8 @@ yarn-error.log
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+# amplify (amplify_outputs.json 은 원본 home_management 폴더에서 복사해 쓴다)
+.amplify
+amplify_outputs*
+amplifyconfiguration*

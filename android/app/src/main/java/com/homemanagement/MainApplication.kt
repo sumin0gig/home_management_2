@@ -1,4 +1,4 @@
-package com.homemanagement2
+package com.homemanagement
 
 import android.app.Application
 import com.facebook.react.PackageList

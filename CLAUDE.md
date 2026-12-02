@@ -51,9 +51,9 @@ import Svg, { G, Path } from 'react-native-svg';
 - `src/components/Mascot/` 전체
 - `src/components/MascotSetup/`
 - `src/store/useMascotStore.ts`, `src/utils/happiness.ts` (마스코트 행복도)
-- `src/components/Celebration/Fireworks.tsx`, `src/components/Celebration/HappinessGauge.tsx` (축하는 문구만 쓰므로)
+- `src/components/Celebration/HappinessGauge.tsx` (마스코트 행복도 게이지)
 - 마스코트 페이지: `src/screens/home/MascotCollectionScreen.tsx`, `src/screens/home/MascotDetailScreen.tsx`
-- 위 파일들의 테스트 (`__tests__/components/Mascot/`, `__tests__/components/MascotSetup/`, `__tests__/screens/home/MascotCollectionScreen.test.tsx`, `__tests__/screens/home/MascotDetailScreen.test.tsx`, `__tests__/utils/happiness.test.ts`, `__tests__/utils/actionCatalog.test.ts`, `__tests__/components/Celebration/Fireworks.test.tsx`)
+- 위 파일들의 테스트 (`__tests__/components/Mascot/`, `__tests__/components/MascotSetup/`, `__tests__/screens/home/MascotCollectionScreen.test.tsx`, `__tests__/screens/home/MascotDetailScreen.test.tsx`, `__tests__/utils/happiness.test.ts`, `__tests__/utils/actionCatalog.test.ts`)
 
 원본에서 마스코트를 쓰던 다른 파일은 **마스코트 부분만 빼고** 옮긴다.
 
@@ -68,9 +68,10 @@ import Svg, { G, Path } from 'react-native-svg';
 
 ### 완료 축하
 
-집안일을 완료하면 **축하 문구만** 보여 준다. 마스코트, 불꽃놀이 같은 그림은 넣지 않는다.
+집안일을 완료하면 **축하 문구**를 보여 준다. 마스코트는 넣지 않는다.
 
 - 문구는 원본 `src/utils/praise.ts`처럼 여러 개 중에서 골라 매번 다르게 보여 준다.
+- 그날의 마지막 할 일을 완료하면 원본처럼 **불꽃놀이**(`src/components/Celebration/Fireworks.tsx`)와 함께 보여 준다. 원본의 마스코트 상반신 자리에는 축하 문구를 둔다.
 - 완료 되돌리기, 연속 기록(스트릭), 푸시 알림은 넣지 않는다.
 
 ## 화면 문구
@@ -184,6 +185,23 @@ getCurrentAuthUser()
 
 - `colors`: 일반 팔레트 (방 색, 흰색·검정·회색)
 - `commonColor`: 역할별 색 (화면 배경, 주 버튼 `touchable`, 위험 `negative`, 모달 배경 `overlay`). 역할이 있는 곳에는 `commonColor`를 쓴다.
+
+## AWS (Amplify)
+
+- **원본 `home_management`와 같은 백엔드를 쓴다.** 원본 폴더의 `amplify_outputs.json`을 이 저장소 루트로 복사해서 쓴다 (`.gitignore`에 있어 커밋되지 않는다).
+- `amplify/` 코드는 원본과 같게 입력한다. 앱 코드가 `amplify/data/resource.ts`의 `Schema` 타입을 쓰기 때문이다.
+- **이 저장소에서는 `npx ampx sandbox`나 배포를 하지 않는다.** 백엔드를 바꿀 일이 생기면 원본 저장소에서 하거나 수민에게 먼저 묻는다.
+- 구글 로그인은 Cognito 호스팅 UI로 하고, 리디렉션 주소는 `homemanagement://callback/`이다. `AndroidManifest.xml`의 `homemanagement` 스킴과 맞아야 한다.
+- 이미 설치된 AWS 관련 패키지: `aws-amplify`, `@aws-amplify/react-native`, `@aws-amplify/rtn-web-browser`, `@react-native-async-storage/async-storage`, `@react-native-community/netinfo`, `react-native-get-random-values` / 백엔드용 devDependencies `@aws-amplify/backend`, `@aws-amplify/backend-cli`, `aws-cdk-lib`, `constructs`, `esbuild`, `@types/aws-lambda`.
+- Metro는 `amplify/`와 AWS SDK·CDK 패키지를 읽지 않도록 막아 두었다 (`metro.config.js`). 앱 코드에서 `amplify/` 안의 값을 import하면 안 된다 (`import type`만 쓴다).
+
+## Play Store
+
+- **기존 Play Store 앱을 업데이트한다.** 패키지 이름은 `com.homemanagement`이며 바꾸지 않는다.
+- 버전은 `android/app/build.gradle`의 `versionCode`, `versionName`. 올릴 때마다 `versionCode`를 1씩 올린다 (원본 마지막이 8, 이 저장소는 9부터).
+- 릴리스 서명은 원본과 같은 업로드 키를 쓴다. 키 정보는 저장소 밖 `~/.gradle/gradle.properties`의 `HOMEMANAGEMENT_UPLOAD_STORE_FILE`, `HOMEMANAGEMENT_UPLOAD_STORE_PASSWORD`, `HOMEMANAGEMENT_UPLOAD_KEY_ALIAS`, `HOMEMANAGEMENT_UPLOAD_KEY_PASSWORD`에 있다. 키 파일과 비밀번호는 절대 커밋하지 않는다.
+- 업로드할 파일: `cd android && ./gradlew bundleRelease` → `android/app/build/outputs/bundle/release/app-release.aab`
+- `targetSdkVersion`은 36. 릴리스 빌드는 ProGuard(`minifyEnabled`)가 켜져 있다.
 
 ## 하지 않는 것
 
