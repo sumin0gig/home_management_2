@@ -57,7 +57,7 @@ react {
 /**
  * Set this to true to Run Proguard on Release builds to minify the Java bytecode.
  */
-def enableProguardInReleaseBuilds = false
+def enableProguardInReleaseBuilds = true
 
 /**
  * The preferred build flavor of JavaScriptCore (JSC)
@@ -77,13 +77,13 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.homemanagement2"
+    namespace "com.homemanagement"
     defaultConfig {
-        applicationId "com.homemanagement2"
+        applicationId "com.homemanagement"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode 9
+        versionName "9.0"
     }
     signingConfigs {
         debug {
@@ -92,15 +92,23 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        // Play Store 업로드 키. 값은 저장소 밖 ~/.gradle/gradle.properties 에 둔다 (원본 home_management와 같은 이름).
+        if (project.hasProperty('HOMEMANAGEMENT_UPLOAD_STORE_FILE')) {
+            release {
+                storeFile file(HOMEMANAGEMENT_UPLOAD_STORE_FILE)
+                storePassword HOMEMANAGEMENT_UPLOAD_STORE_PASSWORD
+                keyAlias HOMEMANAGEMENT_UPLOAD_KEY_ALIAS
+                keyPassword HOMEMANAGEMENT_UPLOAD_KEY_PASSWORD
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            // 업로드 키가 설정돼 있지 않으면 debug 키로 서명된다 (Play Store에는 올릴 수 없음).
+            signingConfig signingConfigs.findByName('release') ?: signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
         }
